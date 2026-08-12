@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Щоденник практики — John Deere Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Фірмовий стиль John Deere */
+  --bg:#0b1a0f; 
+  --bg2:#112517; 
+  --card:#183220; 
+  --card-hover:#20402a;
+  --border:#2a5237; 
+  --jd-green:#367c2b;
+  --jd-green-bright:#459d37;
+  --jd-yellow:#ffd600; 
+  --jd-yellow-soft:#ffe566;
+  --red:#ff3b30;
+  --text:#f5f8f5; 
+  --text-soft:#b0c7b6; 
+  --text-mute:#7a9a83;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;font-family:Inter,sans-serif;color:var(--text)}
+html{background:var(--bg)}
+body{
+  min-height:100svh;
+  background:radial-gradient(circle at 15% 0%,rgba(255,214,0,.12),transparent 40%),
+             radial-gradient(circle at 90% 20%,rgba(54,124,43,.4),transparent 45%),var(--bg);
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea{font:inherit}
+button{color:inherit}
+h1,h2,h3,.mono{font-family:'Space Grotesk',sans-serif}
+.app{position:relative;width:100%;height:100svh;min-height:100svh;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+.navbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 6px}
+.brand{display:flex;align-items:center;gap:9px}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--jd-yellow);color:#112517;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow:0 0 10px rgba(255,214,0,.3)}
+.name{font-weight:700;font-size:15px;letter-spacing:.2px;color:var(--text)}
+.dot-flags{font-size:11px;color:var(--text-mute);letter-spacing:1px}
+.content{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 18px calc(26px + env(safe-area-inset-bottom))}
+.view{display:none}.view.active{display:block}
+.back{
+  border:0;background:transparent;padding:4px 0 15px;color:var(--jd-yellow);
+  font-size:13px;font-weight:600;cursor:pointer
+}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(255,214,0,.12);
+  border:1px solid rgba(255,214,0,.35);color:var(--jd-yellow);font-size:10.5px;
+  font-weight:700;letter-spacing:.5px;padding:5px 11px;border-radius:20px;margin-bottom:16px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--jd-yellow)}
+h1.hero{font-size:29px;font-weight:700;line-height:1.15;margin:0 0 8px;color:var(--text)}
+h1.hero span{color:var(--jd-yellow)}
+.badge-row{display:flex;gap:10px;margin-bottom:25px}
+.badge{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 10px;text-align:center}
+.badge .n{font-family:'Space Grotesk';font-weight:700;font-size:19px;color:var(--jd-yellow)}
+.badge .l{font-size:9.5px;color:var(--text-mute);margin-top:3px;line-height:1.2}
+.sec-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--jd-yellow);margin-bottom:12px}
+.nav-card{position:relative;display:flex;align-items:center;gap:14px;width:100%;background:var(--card);
+  border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;text-align:left;
+  cursor:pointer;transition:background .15s,transform .15s,border-color .15s}
+.nav-card:active{background:var(--card-hover);transform:scale(.98);border-color:var(--jd-yellow)}
+.nav-card .ic{width:44px;height:44px;border-radius:11px;flex:0 0 auto;background:rgba(255,214,0,.1);
+  border:1px solid rgba(255,214,0,.3);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--jd-yellow)}
+.nav-card .tx{flex:1;min-width:0}.nav-card .tx .t{font-family:'Space Grotesk';font-weight:700;font-size:15.5px}
+.nav-card .tx .d{font-size:11.5px;color:var(--text-soft);margin-top:2px}.nav-card .ar{color:var(--text-mute);font-size:17px}
+.footer-note{text-align:center;font-size:10.5px;color:var(--text-mute);margin-top:20px}
+
+/* Календар */
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin:3px 0 18px}
+.calendar-head h2{font-size:24px;margin:0;color:var(--text)}
+.month-nav{display:flex;gap:7px}
+.small-btn{width:34px;height:34px;border:1px solid var(--border);background:var(--card);
+  border-radius:10px;cursor:pointer;font-size:18px;color:var(--jd-yellow)}.small-btn:active{transform:scale(.95)}
+.month-title{font-family:'Space Grotesk';font-size:14px;font-weight:700;color:var(--jd-yellow);text-align:center;margin:-8px 0 12px}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
+.weekdays div{text-align:center;color:var(--text-mute);font-size:10px;font-weight:700}
+.weekdays div.sun-head{color:var(--red)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day{
+  min-height:54px;border:1px solid var(--border);background:var(--card);border-radius:10px;
+  padding:7px 5px;cursor:pointer;text-align:left;position:relative;transition:.15s
+}
+.day:active{transform:scale(.96);border-color:var(--jd-yellow)}
+.day.empty{visibility:hidden}
+.day.outside{opacity:.22;cursor:not-allowed;background:var(--card)!important;border-color:var(--border)!important}.day.outside .num{color:var(--text-mute)!important}
+.day .num{font-family:'Space Grotesk';font-weight:700;font-size:13px}
+
+/* Стилі днів за вимогами: Німеччина - Жовтий, Неділя - Червоний */
+.day.de-day{background:rgba(255,214,0,.18);border-color:rgba(255,214,0,.5)}
+.day.de-day .num{color:var(--jd-yellow)}
+.day.sunday{background:rgba(255,59,48,.2)!important;border-color:rgba(255,59,48,.6)!important}
+.day.sunday .num{color:var(--red)!important}
+
+.day .dot{width:6px;height:6px;border-radius:50%;background:var(--jd-yellow);position:absolute;right:6px;top:7px}
+.day.sunday .dot{background:var(--red)}
+.day .preview{font-size:8px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:7px}
+.day.today{outline:2px solid var(--jd-yellow);outline-offset:-1px}
+.calendar-legend{display:flex;gap:12px;margin-top:15px;font-size:10px;color:var(--text-soft)}
+.calendar-legend span{display:flex;align-items:center;gap:5px}
+.leg-box{width:12px;height:12px;border-radius:3px}
+.leg-de{background:rgba(255,214,0,.2);border:1px solid var(--jd-yellow)}
+.leg-sun{background:rgba(255,59,48,.2);border:1px solid var(--red)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{width:min(480px,100%);max-height:88vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);
+  border-radius:22px 22px 0 0;padding:20px 20px 28px;box-shadow:0 -15px 50px rgba(0,0,0,.5)}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.sheet h3{margin:0;font-size:20px;color:var(--jd-yellow)}.close{border:0;background:var(--card);border:1px solid var(--border);width:34px;height:34px;border-radius:10px;cursor:pointer;color:var(--text)}
+label{display:block;font-size:10px;color:var(--text-mute);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin:13px 0 7px}
+textarea{width:100%;min-height:130px;resize:vertical;background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:12px;color:var(--text);outline:none;line-height:1.5}textarea:focus{border-color:var(--jd-yellow)}
+.filebox{border:1px dashed var(--border);border-radius:12px;padding:12px;background:var(--card)}
+input[type=file]{width:100%;font-size:11px;color:var(--text-soft)}
+.photo-wrap{margin-top:10px;display:none;position:relative}.photo-wrap img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#050d07}
+.photo-actions{display:flex;gap:8px;margin-top:8px}
+.btn{border:1px solid var(--border);background:var(--card);padding:11px 14px;border-radius:11px;cursor:pointer;font-weight:700;font-size:11px;color:var(--text)}
+.btn.primary{background:var(--jd-yellow);color:#112517;border-color:var(--jd-yellow)}
+.btn.danger{color:#ff8880;border-color:rgba(255,59,48,.3)}.actions{display:flex;gap:8px;margin-top:18px}.actions .btn{flex:1}
+.saved-note{font-size:10px;color:var(--text-mute);margin-top:10px;text-align:center}
+
+/* Анімації */
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes checkPop{0%{transform:scale(.65);opacity:0}65%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes photoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes floatLight{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(12px,-8px,0)}}
+body:before,body:after{content:"";position:fixed;pointer-events:none;border-radius:50%;filter:blur(30px);opacity:.15;z-index:-1}
+body:before{width:190px;height:190px;background:var(--jd-yellow);left:-100px;top:4%;animation:floatLight 8s ease-in-out infinite}
+body:after{width:220px;height:220px;background:var(--jd-green);right:-120px;bottom:10%;animation:floatLight 10s ease-in-out infinite reverse}
+.view.active{animation:pageIn .32s ease both}
+.nav-card{overflow:hidden}
+.nav-card:after{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);transition:transform .55s}
+.nav-card:hover:after{transform:translateX(120%)}
+.nav-card:hover{border-color:rgba(255,214,0,.4)}
+.badge{animation:cardIn .4s ease both}
+.badge:nth-child(2){animation-delay:.06s}
+.day{animation:cardIn .25s ease both}
+.sheet{animation:sheetIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:none}}
+.photo-wrap img{animation:photoIn .3s ease both}
+.save-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;z-index:50;
+  display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--jd-yellow);
+  color:var(--text);padding:10px 14px;border-radius:12px;font-size:11px;font-weight:700;
+  box-shadow:0 12px 35px rgba(0,0,0,.5);pointer-events:none;transition:.25s}
+.save-toast.show{opacity:1;transform:translate(-50%,0)}
+.save-toast .check{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--jd-yellow);color:#112517;animation:checkPop .35s ease both}
+.progress-wrap{margin:-9px 0 25px}
+.progress-label{display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-mute);margin-bottom:7px}
+.progress{height:6px;border-radius:99px;background:var(--border);overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:var(--jd-yellow);position:relative;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shimmer 2.5s linear infinite}
+
+/* Карта господарства */
+.map-intro{margin:2px 0 14px;color:var(--text-mute);font-size:10.5px;line-height:1.55}
+.map-card{position:relative;background:linear-gradient(145deg,#0d1f13,#07140b);border:1px solid var(--border);border-radius:18px;padding:10px;overflow:hidden;box-shadow:0 14px 35px rgba(0,0,0,.3)}
+.farm-map{display:block;width:100%;height:auto;position:relative;z-index:1}
+.map-ground{fill:#112517;stroke:#2a5237;stroke-width:1.4}
+.map-building{fill:#183220;stroke:#459d37;stroke-width:1.6;transition:fill .2s,stroke .2s,filter .2s,transform .2s}
+.map-building:hover,.map-building.selected{fill:#23472d;stroke:var(--jd-yellow);filter:drop-shadow(0 0 7px rgba(255,214,0,.3))}
+.map-yard{fill:#1f3e28;stroke:#367c2b;stroke-width:1.2}
+.map-line{fill:none;stroke:#367c2b;stroke-width:1.2;stroke-dasharray:4 4;opacity:.7}
+.map-num{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:13px;fill:#f5f8f5;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.map-north{font-size:11px;fill:var(--jd-yellow);font-weight:800}
+.map-legend{display:flex;gap:8px;align-items:center;padding:10px 3px 2px;color:var(--text-mute);font-size:9px}
+.map-legend .pin{width:8px;height:8px;border-radius:50%;background:var(--jd-yellow);box-shadow:0 0 8px rgba(255,214,0,.4)}
+.map-selected{margin-top:10px;padding:12px 13px;border:1px solid rgba(255,214,0,.3);background:rgba(255,214,0,.06);border-radius:13px;min-height:44px;box-sizing:border-box}
+.map-selected strong{font-size:11px;color:var(--jd-yellow)}
+.map-selected span{display:block;font-size:9.5px;color:var(--text-soft);margin-top:3px;line-height:1.45}
+
+.edit-area{width:100%;box-sizing:border-box;min-height:180px;background:#08140c;color:var(--text);border:1px solid var(--border);border-radius:13px;padding:13px;font:12px/1.6 Inter,sans-serif;outline:none;resize:vertical}
+.edit-area:focus{border-color:var(--jd-yellow);box-shadow:0 0 0 3px rgba(255,214,0,.1)}
+.save-row{display:flex;align-items:center;gap:9px;margin-top:10px}
+.save-btn{min-height:42px;border:1px solid var(--jd-yellow);background:var(--jd-yellow);color:#112517;border-radius:11px;padding:9px 18px;font-weight:800;cursor:pointer}
+.save-status{font-size:10px;color:var(--jd-yellow);font-weight:700}
+.section-kicker{font-size:10px;color:var(--text-mute);line-height:1.5;margin:-9px 0 15px}
+
+@media (max-width:380px){
+  .navbar{padding-left:14px;padding-right:14px}
+  .content{padding-left:14px;padding-right:14px}
+  .hero{font-size:25px!important}
+  .badge-row{gap:6px}
+  .badge{padding:10px 6px}
+  .nav-card{padding:13px;gap:10px}
+  .day{min-height:48px;padding:6px 4px;border-radius:99px}
+  .day .num{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="navbar">
+    <div class="brand"><div class="mark">JD</div><div class="name">Щоденник практики</div></div>
+    <div class="dot-flags">UA · DE</div>
+  </div>
+
+  <div class="content">
+    <!-- Головний екран -->
+    <section id="homeView" class="view active">
+      <div class="eyebrow"><span class="pulse"></span>John Deere Style</div>
+      <h1 class="hero">Щоденник <span>Німеччина</span></h1>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="progressStart">13 квітня 2026</span><span id="progressPercent">0%</span><span id="progressEnd">13 вересня 2026</span></div>
+        <div class="progress"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <div class="badge-row">
+        <div class="badge"><div class="n">154</div><div class="l">днів у Німеччині</div></div>
+        <div class="badge"><div class="n" id="entryCount">0</div><div class="l">записів у щоденнику</div></div>
+      </div>
+      <div class="sec-label">Розділи</div>
+      <button class="nav-card" onclick="showCalendar()"><div class="ic">▦</div><div class="tx"><div class="t">Календар</div><div class="d">Записи, фото, дні практики</div></div><div class="ar">›</div></button>
+      <button class="nav-card" onclick="showMap()"><div class="ic">▥</div><div class="tx"><div class="t">Карта господарства</div><div class="d">Схема об'єктів підприємства</div></div><div class="ar">›</div></button>
+      <button class="nav-card" onclick="showPlants()"><div class="ic">♧</div><div class="tx"><div class="t">Опис рослин</div><div class="d">Рослини, культури та спостереження</div></div><div class="ar">›</div></button>
+      <button class="nav-card" onclick="showDictionary()"><div class="ic">A</div><div class="tx"><div class="t">Словник</div><div class="d">Німецькі терміни з практики</div></div><div class="ar">›</div></button>
+      <button class="nav-card" onclick="showImpressions()"><div class="ic">✦</div><div class="tx"><div class="t">Мої враження</div><div class="d">Особисті нотатки та підсумки</div></div><div class="ar">›</div></button>
+      <div class="footer-note">🇺🇦 Ukraine — 🇩🇪 Deutschland</div>
+    </section>
+
+    <!-- Календар -->
+    <section id="calendarView" class="view">
+      <button class="back" onclick="showHome()">‹ Назад</button>
+      <div class="calendar-head">
+        <h2>Календар</h2>
+        <div class="month-nav"><button class="small-btn" onclick="changeMonth(-1)">‹</button><button class="small-btn" onclick="changeMonth(1)">›</button></div>
+      </div>
+      <div id="monthTitle" class="month-title"></div>
+      <div class="weekdays"><div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div class="sun-head">НД</div></div>
+      <div id="days" class="days"></div>
+      
+      <div class="calendar-legend">
+        <span><div class="leg-box leg-de"></div> Перебування в DE (Жовтий)</span>
+        <span><div class="leg-box leg-sun"></div> Неділя (Червоний)</span>
+      </div>
+    </section>
+
+    <!-- Рослини -->
+    <section id="plantsView" class="view">
+      <button class="back" onclick="showHome()">‹ Назад</button>
+      <div class="calendar-head"><h2>Опис рослин</h2></div>
+      <div class="section-kicker">Рослини та культури, які я побачив або з якими працював.</div>
+      <textarea id="plantsNotes" class="edit-area" placeholder="Наприклад: назва рослини, де росте, як доглядають, що я робив, цікаві спостереження..."></textarea>
+      <div class="save-row"><button class="save-btn" onclick="saveInfoSection('plantsNotes','plantsNotes')">Зберегти</button><span id="plantsNotesStatus" class="save-status"></span></div>
+    </section>
+
+    <!-- Словник -->
+    <section id="dictionaryView" class="view">
+      <button class="back" onclick="showHome()">‹ Назад</button>
+      <div class="calendar-head"><h2>Словник</h2></div>
+      <div class="section-kicker">Слова та вирази, які я вивчив під час практики.</div>
+      <textarea id="dictionaryNotes" class="edit-area" placeholder="Наприклад:
+Garage — гараж
+Waschen — мити
+Kistenlager — склад ящиків"></textarea>
+      <div class="save-row"><button class="save-btn" onclick="saveInfoSection('dictionaryNotes','dictionaryNotes')">Зберегти</button><span id="dictionaryNotesStatus" class="save-status"></span></div>
+    </section>
+
+    <!-- Враження -->
+    <section id="impressionsView" class="view">
+      <button class="back" onclick="showHome()">‹ Назад</button>
+      <div class="calendar-head"><h2>Мої враження</h2></div>
+      <div class="section-kicker">Мої думки про практику: що мені сподобалося, що було складним і чого я навчився.</div>
+      <textarea id="impressionsNotes" class="edit-area" placeholder="Пиши свої враження, спостереження та підсумки..."></textarea>
+      <div class="save-row"><button class="save-btn" onclick="saveInfoSection('impressionsNotes','impressionsNotes')">Зберегти</button><span id="impressionsNotesStatus" class="save-status"></span></div>
+    </section>
+
+    <!-- Карта -->
+    <section id="mapView" class="view">
+      <button class="back" onclick="showHome()">‹ Назад</button>
+      <div class="calendar-head">
+        <h2>Карта господарства</h2>
+      </div>
+      <div class="map-intro">Схема підприємства. Натисни на номер об'єкта, щоб відкрити його назву німецькою.</div>
+
+      <div class="map-card">
+        <svg class="farm-map" viewBox="0 0 720 720" role="img" aria-label="Схема господарства">
+          <rect class="map-ground" x="16" y="16" width="688" height="688" rx="18"/>
+
+          <!-- Верхня частина -->
+          <path id="zone6" class="map-building" data-zone="6" d="M92 92 H290 V142 H245 V242 H92 Z" onclick="selectMapZone(6)"/>
+          <path id="zone7" class="map-building" data-zone="7" d="M175 142 H245 V190 H175 Z" onclick="selectMapZone(7)"/>
+          <path id="zone8" class="map-building" data-zone="8" d="M175 190 H245 V242 H175 Z" onclick="selectMapZone(8)"/>
+          <path id="zone12" class="map-building" data-zone="12" d="M290 92 H445 V150 H290 Z" onclick="selectMapZone(12)"/>
+          <path id="zone9" class="map-building" data-zone="9" d="M290 150 H445 V242 H290 Z" onclick="selectMapZone(9)"/>
+          <path id="zone10" class="map-building" data-zone="10" d="M445 110 H585 V242 H445 Z" onclick="selectMapZone(10)"/>
+          <path id="zone14" class="map-yard" data-zone="14" d="M470 60 H585 V110 H470 Z" onclick="selectMapZone(14)"/>
+          <path id="zone11" class="map-yard" data-zone="11" d="M585 110 H630 V242 H585 Z" onclick="selectMapZone(11)"/>
+
+          <!-- Нижня частина -->
+          <path id="zone4" class="map-building" data-zone="4" d="M92 345 H235 V365 H315 V550 H92 Z" onclick="selectMapZone(4)"/>
+          <path id="zone5" class="map-building" data-zone="5" d="M235 345 H315 V395 H235 Z" onclick="selectMapZone(5)"/>
+          <path id="zone3" class="map-building" data-zone="3" d="M92 405 H170 V465 H92 Z" onclick="selectMapZone(3)"/>
+          <path id="zone2" class="map-building" data-zone="2" d="M92 465 H315 V550 H92 Z" onclick="selectMapZone(2)"/>
+          <path id="zone1" class="map-building" data-zone="1" d="M92 510 H145 V550 H92 Z" onclick="selectMapZone(1)"/>
+
+          <path id="zone13" class="map-yard" data-zone="13" d="M315 330 H590 V570 H370 V380 H315 Z" onclick="selectMapZone(13)"/>
+          <path id="zone15" class="map-building" data-zone="15" d="M370 380 H590 V570 H370 Z" onclick="selectMapZone(15)"/>
+
+          <!-- Допоміжні лінії -->
+          <path class="map-line" d="M92 330 H590"/>
+          <path class="map-line" d="M92 575 H590"/>
+          <path class="map-line" d="M92 265 V320"/>
+          <path class="map-line" d="M630 110 V275"/>
+          <path class="map-line" d="M320 575 H650"/>
+
+          <!-- Номери -->
+          <text class="map-num" x="145" y="118">6</text>
+          <text class="map-num" x="210" y="166">7</text>
+          <text class="map-num" x="210" y="216">8</text>
+          <text class="map-num" x="368" y="120">12</text>
+          <text class="map-num" x="368" y="198">9</text>
+          <text class="map-num" x="515" y="178">10</text>
+          <text class="map-num" x="525" y="84">14</text>
+          <text class="map-num" x="608" y="178">11</text>
+
+          <text class="map-num" x="145" y="380">4</text>
+          <text class="map-num" x="275" y="370">5</text>
+          <text class="map-num" x="130" y="438">3</text>
+          <text class="map-num" x="205" y="505">2</text>
+          <text class="map-num" x="118" y="532">1</text>
+          <text class="map-num" x="452" y="352">13</text>
+          <text class="map-num" x="480" y="475">15</text>
+
+          <text class="map-north" x="650" y="52">N ↑</text>
+        </svg>
+
+        <div class="map-legend"><span class="pin"></span> Натисни на номер об'єкта</div>
+        <div id="mapSelected" class="map-selected">
+          <strong>Об'єкти господарства</strong>
+          <span>Обери номер на схемі, щоб відкрити підпис.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="photoViewer" class="modal" onclick="if(event.target===this)closePhotoViewer()">
+  <div class="sheet" style="background:#050d07;text-align:center">
+    <div class="sheet-top"><h3>Перегляд фото</h3><button class="close" onclick="closePhotoViewer()">×</button></div>
+    <img id="fullPhoto" alt="Фото дня" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px">
+  </div>
+</div>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="sheet-top"><h3 id="sheetTitle">13 квітня</h3><button class="close" onclick="closeModal()">×</button></div>
+    <label for="dayText">Запис за день</label>
+    <textarea id="dayText" placeholder="Напиши, що робив цього дня..."></textarea>
+    <label>Фото</label>
+    <div class="filebox">
+      <input id="photoInput" type="file" accept="image/*" onchange="previewPhoto(event)">
+      <div id="photoWrap" class="photo-wrap"><img id="photoPreview" alt="Фото дня" onclick="openPhotoViewer()" style="cursor:zoom-in"></div>
+      <div id="photoActions" class="photo-actions" style="display:none">
+        <button class="btn danger" onclick="removePhoto()">Видалити фото</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn danger" onclick="deleteText()">Видалити текст</button>
+      <button class="btn primary" onclick="saveDay()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<div id="saveToast" class="save-toast"><span class="check">✓</span><span>Збережено</span></div>
+
+<script>
+// Точний період перебування в Німеччині: 13 квітня 2026 — 13 вересня 2026
+const START = new Date(2026,3,13);
+const END = new Date(2026,8,13);
+const months = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const monthGen = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+let currentMonth = new Date(2026,3,1);
+let selectedKey = null;
+let pendingPhoto = null;
+const STORAGE = 'praktikum_diary_2026_v2';
+
+function loadData(){ try{return JSON.parse(localStorage.getItem(STORAGE)||'{}')}catch(e){return{}} }
+function saveData(data){localStorage.setItem(STORAGE,JSON.stringify(data))}
+function keyOf(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function inRange(d){
+  const target = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const s = new Date(START.getFullYear(), START.getMonth(), START.getDate()).getTime();
+  const e = new Date(END.getFullYear(), END.getMonth(), END.getDate()).getTime();
+  return target >= s && target <= e;
+}
+
+function showCalendar(){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('calendarView').classList.add('active');
+  renderCalendar();
+}
+function showHome(){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('homeView').classList.add('active');
+  updateCount();
+  loadInfoIntoFields();
+}
+function changeMonth(delta){currentMonth.setMonth(currentMonth.getMonth()+delta);renderCalendar()}
+
+function renderCalendar(){
+  const y=currentMonth.getFullYear(), m=currentMonth.getMonth();
+  document.getElementById('monthTitle').textContent=months[m]+' '+y;
+  const days=document.getElementById('days'); days.innerHTML='';
+  const first=new Date(y,m,1); let monday=(first.getDay()+6)%7;
+  for(let i=0;i<monday;i++){const e=document.createElement('div');e.className='day empty';days.appendChild(e)}
+  
+  const count=new Date(y,m+1,0).getDate(), data=loadData();
+  const todayKey = keyOf(new Date());
+
+  for(let n=1;n<=count;n++){
+    const d=new Date(y,m,n), k=keyOf(d), item=data[k];
+    const el=document.createElement('button'); 
+    el.className='day';
+    
+    const isGermany = inRange(d);
+    const isSunday = d.getDay() === 0;
+
+    // Підсвічування дат за вимогами
+    if(isGermany){
+      el.classList.add('de-day'); // Жовтий фон для Німеччини
+    } else {
+      el.classList.add('outside');
+    }
+
+    if(isSunday){
+      el.classList.add('sunday'); // Червоний колір для неділі
+    }
+
+    if(k===todayKey) el.classList.add('today');
+    if(item?.photo) el.classList.add('has-photo');
+
+    el.innerHTML='<span class="num">'+n+'</span>'+(item?.text||item?.photo?'<span class="dot"></span>':'')+
+      (item?.text?'<div class="preview">'+escapeHtml(item.text)+'</div>':'');
+    
+    el.onclick=()=>openDay(d);
+    days.appendChild(el);
+  }
+}
+
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+
+function openDay(d){
+  selectedKey=keyOf(d); pendingPhoto=null;
+  const data=loadData(), item=data[selectedKey]||{};
+  document.getElementById('sheetTitle').textContent=d.getDate()+' '+monthGen[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('dayText').value=item.text||'';
+  document.getElementById('photoInput').value='';
+  if(item.photo){
+    document.getElementById('photoPreview').src=item.photo;
+    document.getElementById('photoWrap').style.display='block';
+    document.getElementById('photoActions').style.display='flex';
+  } else {
+    document.getElementById('photoWrap').style.display='none';
+    document.getElementById('photoActions').style.display='none';
+  }
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function previewPhoto(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    pendingPhoto=reader.result;
+    document.getElementById('photoPreview').src=pendingPhoto;
+    document.getElementById('photoWrap').style.display='block';
+    document.getElementById('photoActions').style.display='flex';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(){
+  const data=loadData(); if(!data[selectedKey]) data[selectedKey]={};
+  delete data[selectedKey].photo; saveData(data);
+  pendingPhoto=null; document.getElementById('photoInput').value='';
+  document.getElementById('photoWrap').style.display='none';
+  document.getElementById('photoActions').style.display='none';
+  renderCalendar();updateCount();
+}
+
+function deleteText(){
+  const data=loadData(); if(!data[selectedKey]) return;
+  delete data[selectedKey].text;
+  if(!data[selectedKey].photo) delete data[selectedKey];
+  saveData(data); document.getElementById('dayText').value=''; renderCalendar(); updateCount(); showSaveToast();
+}
+
+function saveDay(){
+  const text=document.getElementById('dayText').value.trim(), data=loadData(), old=data[selectedKey]||{};
+  const item={};
+  if(text)item.text=text;
+  if(pendingPhoto)item.photo=pendingPhoto; else if(old.photo)item.photo=old.photo;
+  if(Object.keys(item).length)data[selectedKey]=item; else delete data[selectedKey];
+  saveData(data); renderCalendar(); updateCount(); closeModal(); showSaveToast();
+}
+
+function showSaveToast(){
+  const t=document.getElementById('saveToast');
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+function openPhotoViewer(){
+  const src=document.getElementById('photoPreview').src;
+  if(!src || src==='') return;
+  document.getElementById('fullPhoto').src=src;
+  document.getElementById('photoViewer').classList.add('open');
+}
+function closePhotoViewer(){document.getElementById('photoViewer').classList.remove('open')}
+
+function updateProgress(){
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const start = new Date(START); start.setHours(0,0,0,0);
+  const end = new Date(END); end.setHours(0,0,0,0);
+  const total = end - start;
+  const elapsed = Math.max(0, Math.min(total, now - start));
+  const pct = Math.round((elapsed / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPercent').textContent = pct + '%';
+}
+
+const infoStorage = 'praktikum_sections_v2';
+function loadInfoSections(){
+  try{return JSON.parse(localStorage.getItem(infoStorage)||'{}')}catch(e){return{}}
+}
+
+function showSection(id){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  const target=document.getElementById(id); if(target) target.classList.add('active');
+  loadInfoSections();
+}
+function showPlants(){showSection('plantsView')}
+function showDictionary(){showSection('dictionaryView')}
+function showImpressions(){showSection('impressionsView')}
+
+function saveInfoSection(elementId,key){
+  const data=loadInfoSections();
+  data[key]=document.getElementById(elementId).value;
+  localStorage.setItem(infoStorage,JSON.stringify(data));
+  const s=document.getElementById(elementId+'Status');
+  if(s){s.textContent='Збережено ✓'; setTimeout(()=>s.textContent='',1800)}
+}
+
+function loadInfoIntoFields(){
+  const data=loadInfoSections();
+  ['plantsNotes','dictionaryNotes','impressionsNotes'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el && data[id]!==undefined) el.value=data[id];
+  });
+}
+
+const mapLabels = {
+  1: 'Garage für das Auto',
+  2: 'Abstellplatz für Traktoren und Servicemaschinen',
+  3: 'Im zweiten Stock: Toilette, Dusche, Küche',
+  4: 'Brennholz',
+  5: 'Zusammenstellung des Düngers',
+  6: 'Lager für Silok... und Brennholz',
+  7: 'Kühlhaus / Kühltechnik für Äpfel',
+  8: 'Werkstätte',
+  9: 'Garage für Apfel... / Lager',
+  10: 'Garage für Anhänger und ...',
+  11: 'Garage',
+  12: 'Waschen',
+  13: 'Hof',
+  14: 'Kisten lager',
+  15: 'Haus'
+};
+
+function showMap(){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('mapView').classList.add('active');
+}
+
+function selectMapZone(n){
+  document.querySelectorAll('.map-building,.map-yard').forEach(x=>x.classList.remove('selected'));
+  const el=document.getElementById('zone'+n);
+  if(el) el.classList.add('selected');
+  const box=document.getElementById('mapSelected');
+  const label=mapLabels[n] || 'Об'єкт №'+n;
+  box.innerHTML='<strong>'+n+'. '+escapeHtml(label)+'</strong><span>Об'єкт №'+n+' на схемі господарства.</span>';
+}
+
+function updateCount(){
+  const data=loadData(); 
+  document.getElementById('entryCount').textContent=Object.values(data).filter(x=>x.text||x.photo).length;
+}
+
+updateCount();
+updateProgress();
+renderCalendar();
+loadInfoIntoFields();
+</script>
+</body>
+</html>
